@@ -53,6 +53,9 @@ export const ImageViewer: React.FC = () => {
       const result = await moveSingleImage(currentImage, targetFolder.folder);
 
       if (result.success) {
+        const finalName = result.finalName ?? currentImage.name;
+        const movedImage = { ...currentImage, name: finalName };
+
         // 更新列表
         const newImages = images.filter(img => img.id !== currentImage.id);
         setImages(newImages);
@@ -61,12 +64,17 @@ export const ImageViewer: React.FC = () => {
         // 记录历史
         addToHistory({
           type: 'move',
-          images: [currentImage],
+          images: [movedImage],
           sourceFolder: currentFolder,
           targetFolder: targetFolder.folder,
         });
 
-        setMoveFeedback({ type: 'success', folderName: targetFolder.folder.name });
+        setMoveFeedback({
+          type: 'success',
+          folderName: result.renamed
+            ? `${targetFolder.folder.name}（另存为 ${finalName}）`
+            : targetFolder.folder.name,
+        });
 
         // 推入撤销栈：用目标文件夹句柄读取文件，创建永久有效的 blob URL
         const undoHandle = result.newHandle ?? currentImage.handle;
@@ -75,7 +83,7 @@ export const ImageViewer: React.FC = () => {
           const freshUrl = URL.createObjectURL(freshFile);
           pushUndoMove({
             image: {
-              ...currentImage,
+              ...movedImage,
               url: freshUrl,
               handle: undoHandle,
             },
@@ -85,7 +93,7 @@ export const ImageViewer: React.FC = () => {
         } catch {
           pushUndoMove({
             image: {
-              ...currentImage,
+              ...movedImage,
               handle: undoHandle,
             },
             fromFolder: currentFolder!,
@@ -257,8 +265,8 @@ export const ImageViewer: React.FC = () => {
           <span className="text-white text-sm font-medium">
             {currentImageIndex + 1} / {images.length}
           </span>
-          <span className="text-white/60 text-sm truncate max-w-md">
-            {currentImage.name}
+          <span className="text-white/60 text-sm truncate max-w-md" title={currentImage.path}>
+            {currentImage.path}
           </span>
         </div>
 

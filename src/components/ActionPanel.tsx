@@ -80,10 +80,15 @@ export const ActionPanel: React.FC = () => {
           sourceFolder: currentFolder,
           targetFolder: selectedTarget.folder
         });
+
+        const renameHint =
+          result.renamed.length > 0
+            ? `（其中 ${result.renamed.length} 张因重名已另存，如 ${result.renamed[0].finalName}）`
+            : '';
         addNotification({
           type: 'success',
           title: '批量移动完成',
-          message: `成功移动 ${result.success.length} 张图片到 ${selectedTarget.folder.name}`
+          message: `成功移动 ${result.success.length} 张图片到 ${selectedTarget.folder.name}${renameHint}`
         });
       }
 

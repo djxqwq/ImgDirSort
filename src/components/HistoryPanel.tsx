@@ -28,15 +28,16 @@ export const HistoryPanel: React.FC = () => {
       const result = await moveSingleImage(move.image, move.fromFolder);
 
       if (result.success) {
-        // 文件已回到源文件夹，用新的 handle 重新读取
-        const newHandle = await move.fromFolder.handle.getFileHandle(move.image.name);
+        const finalName = result.finalName ?? move.image.name;
+        const newHandle = result.newHandle
+          ?? (await move.fromFolder.handle.getFileHandle(finalName));
         const newFile = await newHandle.getFile();
         const newUrl = URL.createObjectURL(newFile);
 
         const restoredImage: ImageFile = {
           id: move.image.id,
-          name: move.image.name,
-          path: `${move.fromFolder.name}/${move.image.name}`,
+          name: finalName,
+          path: `${move.fromFolder.name}/${finalName}`,
           url: newUrl,
           size: newFile.size,
           type: newFile.type,
@@ -47,7 +48,8 @@ export const HistoryPanel: React.FC = () => {
         setImages([restoredImage, ...images]);
         setFeedback({ id: move.id, ok: true });
 
-        notify.success('已撤销', `"${move.image.name}" 已移回 ${move.fromFolder.name}`);
+        const renameHint = result.renamed ? `（另存为 ${finalName}）` : '';
+        notify.success('已撤销', `"${move.image.name}" 已移回 ${move.fromFolder.name}${renameHint}`);
         popUndoMove();
       } else {
         setFeedback({ id: move.id, ok: false });

@@ -20,10 +20,14 @@ export const ImageGrid: React.FC<ImageGridProps> = ({ onImageClick }) => {
     addToHistory
   } = useAppStore();
 
-  // 过滤图片
-  const filteredImages = images.filter(image =>
-    image.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // 过滤图片（按文件名或相对路径）
+  const filteredImages = images.filter(image => {
+    const q = searchTerm.toLowerCase();
+    return (
+      image.name.toLowerCase().includes(q) ||
+      image.path.toLowerCase().includes(q)
+    );
+  });
 
   // 选择/取消选择图片
   const toggleImageSelection = (e: React.MouseEvent, image: ImageFile) => {
@@ -151,6 +155,7 @@ export const ImageGrid: React.FC<ImageGridProps> = ({ onImageClick }) => {
             hoveredImage === image.id ? 'opacity-100' : 'opacity-0'
           } flex flex-col justify-end p-3`}>
             <div className="text-white text-sm font-medium truncate">{image.name}</div>
+            <div className="text-white/60 text-xs truncate" title={image.path}>{image.path}</div>
             <div className="text-white/70 text-xs">
               {formatFileSize(image.size)}
             </div>
@@ -164,7 +169,10 @@ export const ImageGrid: React.FC<ImageGridProps> = ({ onImageClick }) => {
               <div className="text-sm font-medium text-gray-900 truncate">{image.name}</div>
               <div className="text-xs text-gray-500 ml-2">{formatFileSize(image.size)}</div>
             </div>
-            <div className="text-xs text-gray-500 mt-1">
+            <div className="text-xs text-gray-500 mt-1 truncate" title={image.path}>
+              {image.path}
+            </div>
+            <div className="text-xs text-gray-400 mt-0.5">
               {formatDate(image.lastModified)}
             </div>
           </div>
